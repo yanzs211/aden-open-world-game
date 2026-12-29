@@ -77,6 +77,16 @@ sh=np.clip(sdf/70,0,1);sh=sh*sh*(3-2*sh)
 H=np.where(sdf>0,np.maximum(gnd,1.7)*sh+(1-sh)*np.minimum(np.maximum(gnd,0),np.maximum(sdf,0)*.09+.0*sdf),np.maximum(sdf*.10,-14))
 H=np.where(sdf>0,np.maximum(H,np.minimum(sdf*.05,1.9)),H)
 H-=pond*1.2*(sdf>0)
+# Causeways and bridges: the sea outline cuts straight through them, so bank the ground up under every drivable road
+bank=np.full(H.shape,1e9)
+for major in(0,1):
+    rm=Image.new('L',(NX*4,NZ*4),0);d4=ImageDraw.Draw(rm)
+    for s in load('segment'):
+        if s['subtype']!='road' or s['class'] in('footway','path','steps','pedestrian') or (s['class'] in('trunk','motorway','primary','secondary'))!=bool(major):continue
+        g=geo(s['geometry'])
+        if g.geom_type=='LineString':d4.line([((x-X0)/C*4,(z-Z0)/C*4) for x,z in g.coords],fill=255,width=1)
+    bank=np.minimum(bank,nd.distance_transform_edt(np.asarray(rm)<128)[::4,::4]*C/4-(24 if major else 17))
+low=H<1.9-np.maximum(bank,0)*.22;H=np.maximum(H,np.where(bank<60,1.9-np.maximum(bank,0)*.22,-99));print('banked cells',low.sum())
 print('peak',H.max(),'at',np.unravel_index(H.argmax(),H.shape))
 ht=lambda x,z:nd.map_coordinates(H,[[(z-Z0)/C],[(x-X0)/C]],order=1,mode='nearest')[0]
 v=np.clip(np.round((H+20)*50),0,65535).astype(np.uint16)
@@ -162,6 +172,14 @@ for g in parts:
     B.append(dict(g=g,n=(nm_ or [None])[0],c='maalla',f=None,h=None,mm=1))
 for i in mm:drop.add(i);B[i]['n']=None
 print('maalla slabs',len(mm),'->',len(parts),sorted(int(g.length/2) for g in parts)[-12:])
+# Footprints traced from above often cover part of a lane: keep every drivable street open for a car
+lanes=[shapely.LineString(np.array(e[7]).reshape(-1,2)/10).buffer(1.75) for e in E if CN[e[0]] not in('footway','path','steps','pedestrian') and len(e[7])>3];lt=STRtree(lanes);cut=0
+def clear_lanes(g):
+    global cut
+    h=[lanes[int(i)] for i in lt.query(g,predicate='intersects')]
+    if not h:return g
+    d=g.difference(shapely.union_all(h));p=[q for q in getattr(d,'geoms',[d]) if q.geom_type=='Polygon' and q.area>12];cut+=1
+    return shapely.Polygon(max(p,key=lambda q:q.area).exterior) if p else shapely.Polygon()
 TS=200;tiles=collections.defaultdict(list);fl=[]
 idx={}
 for i,q in enumerate(B):
@@ -170,6 +188,9 @@ for i,q in enumerate(B):
     if g.geom_type!='Polygon' or g.is_empty:continue
     if len(g.exterior.coords)>25:g=g.simplify(2)
     if len(g.exterior.coords)>40 or g.geom_type!='Polygon':g=q['g'].convex_hull.simplify(1)
+    g=clear_lanes(g).simplify(.15)
+    if g.is_empty or g.geom_type!='Polygon' or len(g.exterior.coords)>200:continue
+    q['g']=g
     c=g.centroid;ar=g.area
     f=q['f'] or (q['h']/3.2 if q['h'] else 0)
     if not f:
@@ -190,6 +211,7 @@ for i,q in enumerate(B):
     kind={'mosque':1,'maalla':2}.get(q['c'],0)
     if q['n'] and('مسجد' in q['n'] or 'جامع' in q['n']):kind=1
     tiles[t].append((f,st,kind,co-[X0+t[0]*TS,Z0+t[1]*TS]))
+print('trimmed for streets',cut)
 print('floors',collections.Counter(fl).most_common(9),'tiles',len(tiles))
 buf=bytearray(b'ADN1');keys=sorted(tiles);buf+=struct.pack('<I',len(keys))
 for t in keys:
