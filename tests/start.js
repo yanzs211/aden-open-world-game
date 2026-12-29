@@ -1,0 +1,1 @@
+module.exports=async(g,shot)=>{g.on('pageerror',e=>console.log('PE',e.message));g.on('console',m=>m.type()==='error'&&console.log('CE',m.text().slice(0,200)));await g.evaluate(()=>document.querySelector('#play').click());await g.evaluate(()=>sim(3));await shot('q'+process.env.Q)}

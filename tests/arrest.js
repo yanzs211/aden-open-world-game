@@ -1,0 +1,1 @@
+module.exports=async(g,shot)=>{g.on('pageerror',e=>console.log('PE',e.message));await g.click('#play');await g.evaluate(()=>{const p=G.me;G.crime(1.2);const c=G.starter;sim(6);const q=G.cars.find(c=>c.o.police);if(q)q.place(p.x+4,p.z,0);sim(3.6)});await new Promise(r=>setTimeout(r,2500));console.log('bust',await g.evaluate(()=>{sim(.5);return [G.stars,G.money]+''}))}
