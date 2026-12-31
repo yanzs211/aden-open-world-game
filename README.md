@@ -1,6 +1,6 @@
 # Sira: Streets of Aden
 
-An original open-world browser game set in Aden, Yemen, at real size: real streets, about 72,000 building footprints, real hills, 295 named places. Seven story jobs, taxi work, a race, police and postcards. Three.js, no build step.
+An original open-world browser game set in Aden, Yemen, at real size: real streets, about 72,000 building footprints, real hills, 295 named places. You start in a Toyota Hilux with a mounted machine gun (G, or walk to the back and press E). Nine story jobs, taxi work, a race, police and postcards. Three.js, no build step.
 
 ## Run
 
