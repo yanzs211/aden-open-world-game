@@ -1,4 +1,4 @@
-// The Hilux and its gun, with real keys and mouse. PART=mount|jobs
+// The Sahm and its gun, with real keys and mouse. PART=mount|jobs
 module.exports = async (g, shot) => { g.on('pageerror', e => console.log('PE', e.message)); await g.click('#play'); const ev = f => g.evaluate(f);
   await ev(() => { window.st = () => JSON.stringify({ car: G.car?.T.n, gun: !!G.gun, own: G.car === G.starter, me: [G.me.x | 0, G.me.z | 0], hp: G.car?.hp | 0, v: +(G.car?.speed || 0).toFixed(1), stars: G.stars, prompt: G.ui.prompt(), obj: G.jobs.text() });
     window.at = q => { const C = G.cam.position, dx = q.x - C.x, dy = q.y + .7 - C.y, dz = q.z - C.z; const a = Math.atan2(dx, dz), p = -Math.atan2(dy, Math.hypot(dx, dz)); G.look(-(Math.atan2(Math.sin(a - G.cy), Math.cos(a - G.cy))) * .35, (p - G.cp) * .35, 1); }; });

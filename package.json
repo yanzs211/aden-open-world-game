@@ -2,7 +2,7 @@
   "name": "aden-open-world-game",
   "version": "1.0.0",
   "private": true,
-  "description": "Sira: Streets of Aden, an open-world browser game",
+  "description": "Aden City, an open-world browser game",
   "scripts": {
     "start": "node tests/dev.js"
   },
