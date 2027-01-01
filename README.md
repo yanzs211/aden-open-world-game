@@ -13,7 +13,7 @@ The published game is everything in `site/` except the development pages `view.h
 
 ## Layout
 
-- `site/js`: `game` (loop, traffic, police), `world` (terrain, streets, buildings), `landmarks`, `textures`, `geo`, `cars`, `people`, `life` (minibus stops, vendors, shouting, horns), `ao` (contact shading), `jobs`, `ui`, `lang` (all Arabic text), `sky`, `audio`
+- `site/js`: `game` (loop, traffic, police), `world` (terrain, streets, buildings), `landmarks`, `textures`, `geo`, `cars`, `people`, `life` (minibus stops and rides, fruit carts, shouting, horns), `crowd` (up to 210 light walkers that become full figures up close), `shops` (rooms you can walk into, what they sell), `ao` (contact shading), `jobs`, `ui`, `lang` (all Arabic text), `sky`, `audio`
 - `site/world`: baked city data. World units are metres; x is east, z is south; origin 45.0 E, 12.82 N
 - `site/models`: characters
 - `tools`: `fetch_overture.py` and `bake_world.py` rebuild the city, `make_crowd.py` rebuilds the characters and `make_textures.py` the surface photos, `plan.py` draws a map. The raw downloads they read are not stored here
