@@ -23,7 +23,7 @@ export class Life {
   // ---------------- minibuses. Every seat is filled when the bus is made; the empty ones are just hidden until someone gets on
   isBus(c) { return !!c.T.rows; }
   room(c) { const K = c.crew.slice(1, c.o.open ? -1 : undefined); for (let i = R() * 4 | 0; i > 0 && K.length; i--) K.splice(R() * K.length | 0, 1)[0].off = 1; }
-  seats(c, on) { const q = c.crew?.find(q => !!q.off === on); if (on && q) q.off = 0; else if (!on && c.crew) { const K = c.crew.slice(1, c.o.open ? -1 : undefined).filter(q => !q.off); if (!K.length) return null; const k = pick(K); k.off = 1; return k; } return q; }
+  seats(c, on) { const q = c.crew?.find(q => !!q.off === on && q !== this.seat); if (on && q) q.off = 0; else if (!on && c.crew) { const K = c.crew.slice(1, c.o.open ? -1 : undefined).filter(q => !q.off); if (!K.length) return null; const k = pick(K); k.off = 1; return k; } return q; }
   door(c, o, out = .45) { const T = c.T, s = Math.sin(c.yaw), k = Math.cos(c.yaw), x = -(T.W / 2 + out), z = (T.doors[0] + T.doors[1]) / 2 - .12; o.x = c.x + x * k + z * s; o.z = c.z - x * s + z * k; return o; }
   // is anyone standing at the kerb ahead of this bus?
   plan(c) { const A = c.ai; for (const q of this.g.peds) if (q.st === 'wait' && q.e === A.e && !q.bus) { const k = (q.s - A.s) * A.dir; if (k > 6 && k < 42 && q.sd === A.dir) return q.s; }
@@ -31,6 +31,15 @@ export class Life {
     if (A.e.c < 6 && R() < .7) for (const q of this.g.peds) if ((q.st === 'walk' || q.st === 'talk') && !q.child && q.e === A.e && q.sd === A.dir) { const k = (q.s - A.s) * A.dir; if (k > 7 && k < 40) { const o = this.g.world.along(A.e, q.s, {}); q.st = 'wait'; q.talk = 0; q.ct = 22; q.lead = 1; q.face = Math.atan2(o.dz * q.sd, -o.dx * q.sd) - .6 * q.sd; return q.s; } } return null; }
   serve(c) { const g = this.g, o = {}; c.hold = 7 + R() * 5; c.stopAt = null; c.sv = 9 + R() * 12; this.door(c, o); let n = 0; for (const q of g.peds) if ((q.st === 'wait' || (q.st === 'walk' || q.st === 'talk') && !q.child && n < 3 && R() < .7) && n < 5 && !q.down && Math.hypot(q.x - o.x, q.z - o.z) < 16) { q.talk = 0; q.st = 'board'; q.bus = c; q.del = .6 + n++ * .75; }
     const out = R() < .6 ? 1 + (R() * 2 | 0) : 0; for (let i = 0; i < out && g.peds.length < g.Q.peds + 8; i++) { const m = this.seats(c, false); if (!m) break; const q = new Person(g.scene, m.kind); this.door(c, o, .5 + i * .6); Object.assign(q, { x: o.x, z: o.z, y: g.world.height(o.x, o.z), e: c.ai.e, s: c.ai.s, dir: R() < .5 ? 1 : -1, sd: c.ai.e.one ? 1 : c.ai.dir, sp: 1.3, st: 'walk', yaw: c.yaw - 1.57 }); g.peds.push(q); } if (c.o.open) this.shout(c, 'bus', 1); }
+  // ---------------- you as a passenger: two hundred riyals, get off wherever you like
+  bus() { const g = this.g, p = g.me, o = this._q ||= {}; for (const c of g.cars) if (this.isBus(c) && c.crew && c.driver && c.hp > 0 && (c.hold > 0 || c.speed < 1)) { this.door(c, o); if (Math.hypot(o.x - p.x, o.z - p.z) < 1.9) return c; } return null; }
+  hop(c) { const g = this.g; if (g.money < 200) return g.ui.toast('Not enough money'); this.seat = c.crew.find(q => q.off) || this.seats(c, false); if (!this.seat) return; g.money -= 200; g.ride = c; c.hold = 1.2; g.audio.coin(); g.audio.door(); this.stop = 0; const p = g.me; p.pose = 'seat'; p.pw = 1; p.v = 0; p.fall = 0; g.cy = c.yaw; g.cs = null; g.ui.toast('Press E to get off'); }
+  off() { const c = this.g.ride; if (c.speed < 1.5) return this.down(); this.stop = 1; c.stopAt = null; this.g.ui.say(this.g.me, ar ? 'على جنب يا أسطى!' : 'Pull over, driver!'); }
+  down() { const g = this.g, c = g.ride, p = g.me, o = {}; if (!c) return; g.ride = this.seat = null; this.stop = 0; p.pose = null; p.pw = 0; p.quat = null; p.v = p.vy = 0; this.door(c, o, .6); p.x = o.x; p.z = o.z; g.world.collide(p, .33, p.y); p.y = g.world.height(p.x, p.z); p.yaw = g.cy = c.yaw - 1.57; c.hold = Math.max(c.hold || 0, 1.5); g.cs = null; g.audio.door(); }
+  riding(dt) { const g = this.g, c = g.ride, p = g.me; if (c.hp <= 0 || !c.crew || !c.driver || !g.cars.includes(c)) return this.down(); if (this.stop) { c.hold = Math.max(c.hold || 0, .5); if (c.speed < .6) return this.down(); } const v = this._v ||= new THREE.Vector3(); v.copy(this.seat.position).applyEuler(c.bodyG.rotation).applyAxisAngle(this._u ||= new THREE.Vector3(0, 1, 0), c.yaw).add(c.group.position); p.x = v.x; p.y = v.y; p.z = v.z; p.yaw = c.yaw; p.quat = (p._q ||= new THREE.Quaternion()).setFromEuler(new THREE.Euler(c.bodyG.rotation.x, c.yaw, c.bodyG.rotation.z, 'YXZ')); p.pose = 'seat'; p.pw = 1; p.v = 0; p.anim(dt); p.draw(); }
+  // a fruit cart with its owner behind it
+  stall() { const g = this.g, p = g.me; for (const d of g.world.det.values()) for (const s of d.stalls || []) if (s.q && !s.q.down && s.q.st === 'sell' && Math.hypot(s[0] - p.x, s[1] - p.z) < 2.2) return s; return null; }
+  fruit(s) { const g = this.g; if (g.money < 300) return g.ui.toast('Not enough money'); g.money -= 300; g.hp = Math.min(100, g.hp + 30); g.stam = 1; g.audio.coin(); g.ui.toast(pick(['Two bananas, sweet as sugar', 'A ripe mango', 'Cold slices of melon'])); this.shout(s.q, 'sell', 1); }
   // ---------------- people who are not just walking; returns [speed, heading]
   ped(q, dt) { if (q.pose === 'hail' && q.st !== 'wait') q.pose = null;
     if (q.st === 'sell' || q.st === 'buy') { q.talk = q.st === 'sell' || (this.g.t + q.ph) % 7 < 3 ? 1 : 0; if (q.st === 'buy' && (q.ct -= dt) < 0) { q.st = 'walk'; q.talk = 0; } return [0, q.face]; }
@@ -49,7 +58,7 @@ export class Life {
   // thrown off your own motorbike
   eject(c) { const g = this.g, p = g.me; g.car = null; p.pose = null; p.pw = 0; p.quat = null; p.y = c.y; p.vy = 1.5; p.fall = .02; p.kt = 1.2; p.kx = c.vx * .6; p.kz = c.vz * .6; p.v = 0; g.hp -= 12; g.sh = .7; g.audio.hitS(); g.jobs.left(c); }
   // ---------------- every frame
-  update(dt) { const g = this.g, p = g.pos3();
+  update(dt) { const g = this.g; if (g.ride) this.riding(dt); const p = g.pos3();
     if (g.shooting() && !this.sh) for (const q of g.peds) if (q.kind !== 'police' && !q.down && q.st !== 'idle') { q.st = 'flee'; q.ft = 14; q.e = null; } this.sh = g.shooting();
     for (const c of g.cars) { const d = Math.hypot(c.x - p.x, c.z - p.z); if (c.T.moto && !c.fallen && (c.spillNow || c.hp <= 0 && c.driver)) { c.spillNow = 0; c.fallen = 1; if (c.driver) g.spill(c, 1); if (c === g.car) this.eject(c); c.vx *= .3; c.vz *= .3; } if (!c.ai) continue;
       if (c.ovt > 0) c.ovt -= dt; c.lo = damp(c.lo || 0, c.ovt > 0 ? -2.7 : c.lb || 0, 1.6, dt); if (c.hold > 0) c.hold -= dt;
