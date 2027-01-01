@@ -10,7 +10,7 @@ Goal: the most believable street in any mobile game. Aden, as it is, not a gener
 ## Next, in order of how much a player would notice
 1. **People**: better faces up close, more clothes and body shapes
 2. **Buildings**: real balconies and depth on upper floors
-3. **Sound**: recorded Adeni voices, horns and engines in place of the synthesised ones
+3. **Sound**: more voices per line, and recorded engines (voices, horns and the street are done)
 4. **Phones**: measure frame rate on real iPhones and Android devices, then tune the Low and Medium settings
 5. **Cars, second pass**: opening doors, dents and broken glass, loads on roofs and in pickup beds
 

@@ -1,0 +1,2 @@
+// Where do the tower blocks stand?
+module.exports = async g => console.log(await g.evaluate(() => { const B = [...G.world.bt.values()].flat(), h = {}; for (const b of B) h[b.f] = (h[b.f] || 0) + 1; const T = B.filter(b => b.f >= 7 && b.k === 0), c = {}; for (const b of T) { const k = Math.round(b.x / 400) * 400 + ',' + Math.round(b.z / 400) * 400; c[k] = (c[k] || 0) + 1; } return JSON.stringify(h) + '\n' + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 12).join(' | '); }));

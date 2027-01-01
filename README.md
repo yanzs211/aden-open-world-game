@@ -13,10 +13,11 @@ The published game is everything in `site/` except the development pages `view.h
 
 ## Layout
 
-- `site/js`: `game` (loop, traffic, police), `world` (terrain, streets, buildings), `landmarks`, `textures`, `geo`, `cars`, `people`, `life` (minibus stops and rides, fruit carts, shouting, horns), `crowd` (up to 210 light walkers that become full figures up close), `shops` (rooms you can walk into, what they sell), `ao` (contact shading), `jobs`, `ui`, `lang` (all Arabic text), `sky`, `audio`
+- `site/js`: `game` (loop, traffic, police), `world` (terrain, streets, buildings), `landmarks`, `textures`, `geo`, `cars`, `people`, `life` (minibus stops and rides, fruit carts, shouting, horns), `crowd` (up to 210 light walkers that become full figures up close), `shops` (rooms you can walk into, what they sell), `ao` (contact shading), `jobs`, `ui`, `lang` (all Arabic text), `sky`, `audio`, `voices` (what people say, in Arabic and English)
+- `site/snd`: 66 voice clips, three horns and a street loop. Play falls back to synthesised sound if one is missing
 - `site/world`: baked city data. World units are metres; x is east, z is south; origin 45.0 E, 12.82 N
 - `site/models`: characters
-- `tools`: `fetch_overture.py` and `bake_world.py` rebuild the city, `make_crowd.py` rebuilds the characters and `make_textures.py` the surface photos, `plan.py` draws a map. The raw downloads they read are not stored here
+- `tools`: `fetch_overture.py` and `bake_world.py` rebuild the city, `make_crowd.py` rebuilds the characters and `make_textures.py` the surface photos, `open_corners.py` trims footprints that lean into streets (run after a bake), `plan.py` draws a map. The raw downloads they read are not stored here
 - `tests`: play the real game in Playwright, for example `node tests/play.js 8101 ./jobs.js`. `tests/shots.sh` takes views (`name:x,y,z,tx,ty,tz,hour`)
 
 ## Known gaps
@@ -29,5 +30,6 @@ Many building heights and road surfaces are estimates. Closest to street footage
 - Elevation: Copernicus DEM, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA
 - Ground colour: contains modified Copernicus Sentinel data 2026
 - People: Microsoft Rocketbox (MIT, see `site/models/LICENSE-rocketbox.txt`), re-dressed for the game. Surface photos: ambientCG (CC0). Walking and running clips: Mixamo
+- Voices, horns and street sound: generated with Higgsfield (ElevenLabs and Mirelo models) from lines written for this game. They are not recordings of real people
 
 Story, characters and the car make Marsa are fiction. Business names mark real locations and imply no endorsement.
