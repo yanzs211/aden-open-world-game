@@ -7,4 +7,5 @@ __pycache__/
 *.npy
 tests/*.png
 tests/m.jpg
+tests/m2.jpg
 tests/_*
