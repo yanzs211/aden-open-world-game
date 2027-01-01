@@ -64,7 +64,7 @@ h1{margin:0;font-weight:800;font-size:clamp(56px,13vw,150px);line-height:.92;let
 <div id="phone" class="sheet" hidden><div class="top"><b>Phone</b><span></span><button id="phx">Close</button></div><div id="phl"></div></div>
 <div id="title" class="solid"><h1><span>مدينة عدن</span>ADEN CITY</h1><p id="msg">Loading the real streets of Aden</p><div id="bar"><i></i></div><div class="seg"><button class="go" id="play" hidden>Play</button><button data-lang="ar" lang="ar">العربية</button><button data-lang="en" lang="en">English</button></div><div id="keys"><span><b>W A S D</b> move or drive</span><span><b>Mouse</b> look</span><span><b>Shift</b> run</span><span><b>Space</b> jump or handbrake</span><span><b>E</b> use, get in or out</span><span><b>G</b> machine gun</span><span><b>Click or F</b> fire, or hit on foot</span><span><b>T</b> taxi work</span><span><b>J</b> phone</span><span><b>M</b> map</span><span><b>C</b> camera</span><span><b>Q</b> radio</span><span><b>H</b> horn</span><span><b>R</b> back to road</span></div></div>
 <script type="module">
-import { T, page, ar } from './js/lang.js';
+import { T, page, ar } from './js/lang.js'; import { VO } from './js/voices.js';
 const $=i=>document.getElementById(i),msg=t=>$('msg').textContent=T(t);page();
 $('stars').innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.1.8-5.300 4.800 1.500 7L12 17.700 5.700 21.200l1.500-7L1.900 9.400 9 8.600z"/></svg>'.repeat(5);
 addEventListener('unhandledrejection',e=>msg('Could not start: '+(e.reason?.message||e.reason)));addEventListener('error',e=>{if(e.message)msg('Could not start: '+e.message)});
@@ -73,6 +73,6 @@ let q=new URLSearchParams(location.search).get('q');try{q||=localStorage.getItem
 if(!q){let n='';try{const g=document.createElement('canvas').getContext('webgl2'),x=g.getExtension('WEBGL_debug_renderer_info');n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch{}q=touch?'low':/RTX|RX [5-9]\d{3}|Apple M[1-9]|GTX 1[06]/.test(n)?'high':'med'}
 const g=window.G=new Game(q);await g.load((t,p)=>{msg(t);$('bar').firstChild.style.width=p*100+'%'});
 $('title').classList.remove('solid');$('bar').hidden=true;msg('The real city at full size: every street, hill and dirt track. You start in your own Sahm with a machine gun on the back. Take jobs, fight bandits, or walk up Shamsan. Nobody will stop you, except the police.');$('play').hidden=false;$('play').textContent=T(g.save?'Continue':'Play');$('play').focus({preventScroll:true});
-$('play').onclick=()=>{g.audio.start();$('title').hidden=true;$('hud').hidden=false;g.title=false;g.t=0;g.board();document.activeElement?.blur();if(!g.save)g.ui.toast('Follow the teal marker to Khal Nasser')};
+$('play').onclick=()=>{g.audio.start();g.audio.warm(Object.keys(VO));$('title').hidden=true;$('hud').hidden=false;g.title=false;g.t=0;g.board();document.activeElement?.blur();if(!g.save)g.ui.toast('Follow the teal marker to Khal Nasser')};
 if(!window.TEST)g.run();window.ready=1;
 </script></body></html>

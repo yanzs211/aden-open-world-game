@@ -1,23 +1,8 @@
 // Street life: minibuses that stop wherever a hand goes up, people climbing on and off, vendors, shouting, horns, bike spills.
 import * as THREE from 'three';
 import { clamp, damp, angDiff } from './util.js';
-import { Person } from './people.js'; import { ar } from './lang.js';
+import { Person } from './people.js'; import { speak } from './voices.js';
 const R = Math.random, pick = a => a[R() * a.length | 0];
-const SAY = ar ? {
-  bus: ['كريتر! كريتر! كريتر!', 'الشيخ عثمان! الشيخ!', 'المعلا، التواهي!', 'خور مكسر! واحد باقي!', 'اطلع اطلع!'],
-  sell: ['طازج يا موز!', 'مانجو! مانجو حالي!', 'تعال شوف!', 'الكيلو بألف!', 'عمبا عدني!'],
-  hail: ['وقف يا أسطى!', 'على جنب!', 'كريتر؟', 'معاك مكان؟'],
-  ride: ['هيا هيا!', 'انتبه يا عم!', 'شوي شوي!'],
-  drive: ['يا أخي امشي!', 'حرك!', 'الطريق يا ناس!'],
-  tea: ['شاي عدني!', 'واحد شاهي ملبن!', 'والله صدق!', 'هههه لا لا!']
-} : {
-  bus: ['Crater! Crater! Crater!', 'Sheikh Othman! Sheikh!', 'Ma’alla, Tawahi!', 'Khormaksar! One seat left!', 'Get on, get on!'],
-  sell: ['Fresh bananas!', 'Mango! Sweet mango!', 'Come, look!', 'A thousand a kilo!'],
-  hail: ['Stop, driver!', 'Pull over!', 'Crater?', 'Got room?'],
-  ride: ['Go, go!', 'Watch out, uncle!', 'Slowly, slowly!'],
-  drive: ['Brother, move!', 'Yalla, move it!', 'Clear the road!'],
-  tea: ['Adeni tea!', 'One milk tea!', 'I swear it’s true!', 'Hahaha no, no!']
-};
 export class Life {
   constructor(g) { this.g = g; this.ht = 2; this.vt = 1; }
   // ---------------- minibuses. Every seat is filled when the bus is made; the empty ones are just hidden until someone gets on
@@ -34,7 +19,7 @@ export class Life {
   // ---------------- you as a passenger: two hundred riyals, get off wherever you like
   bus() { const g = this.g, p = g.me, o = this._q ||= {}; for (const c of g.cars) if (this.isBus(c) && c.crew && c.driver && c.hp > 0 && (c.hold > 0 || c.speed < 1)) { this.door(c, o); if (Math.hypot(o.x - p.x, o.z - p.z) < 1.9) return c; } return null; }
   hop(c) { const g = this.g; if (g.money < 200) return g.ui.toast('Not enough money'); this.seat = c.crew.find(q => q.off) || this.seats(c, false); if (!this.seat) return; g.money -= 200; g.ride = c; c.hold = 1.2; g.audio.coin(); g.audio.door(); this.stop = 0; const p = g.me; p.pose = 'seat'; p.pw = 1; p.v = 0; p.fall = 0; g.cy = c.yaw; g.cs = null; g.ui.toast('Press E to get off'); }
-  off() { const c = this.g.ride; if (c.speed < 1.5) return this.down(); this.stop = 1; c.stopAt = null; this.g.ui.say(this.g.me, ar ? 'على جنب يا أسطى!' : 'Pull over, driver!'); }
+  off() { const c = this.g.ride; if (c.speed < 1.5) return this.down(); this.stop = 1; c.stopAt = null; speak(this.g, this.g.me, 'off', { force: 2, me: 1 }); }
   down() { const g = this.g, c = g.ride, p = g.me, o = {}; if (!c) return; g.ride = this.seat = null; this.stop = 0; p.pose = null; p.pw = 0; p.quat = null; p.v = p.vy = 0; this.door(c, o, .6); p.x = o.x; p.z = o.z; g.world.collide(p, .33, p.y); p.y = g.world.height(p.x, p.z); p.yaw = g.cy = c.yaw - 1.57; c.hold = Math.max(c.hold || 0, 1.5); g.cs = null; g.audio.door(); }
   riding(dt) { const g = this.g, c = g.ride, p = g.me; if (c.hp <= 0 || !c.crew || !c.driver || !g.cars.includes(c)) return this.down(); if (this.stop) { c.hold = Math.max(c.hold || 0, .5); if (c.speed < .6) return this.down(); } const v = this._v ||= new THREE.Vector3(); v.copy(this.seat.position).applyEuler(c.bodyG.rotation).applyAxisAngle(this._u ||= new THREE.Vector3(0, 1, 0), c.yaw).add(c.group.position); p.x = v.x; p.y = v.y; p.z = v.z; p.yaw = c.yaw; p.quat = (p._q ||= new THREE.Quaternion()).setFromEuler(new THREE.Euler(c.bodyG.rotation.x, c.yaw, c.bodyG.rotation.z, 'YXZ')); p.pose = 'seat'; p.pw = 1; p.v = 0; p.anim(dt); p.draw(); }
   // a fruit cart with its owner behind it
@@ -54,7 +39,7 @@ export class Life {
   // whoever owns the barrow stands behind it, with a customer or two
   vendors() { const g = this.g, p = g.pos3(), w = g.world; for (const d of w.det.values()) for (const s of d.stalls || []) { const D = Math.hypot(s[0] - p.x, s[1] - p.z); if (D > 85 || s.q && !s.q.out && g.peds.includes(s.q) || g.peds.length > g.Q.peds + 6) continue; if (D < 30 && g.t > (g.t0 || 0) + 5 && Math.abs(angDiff(g.cy, Math.atan2(s[0] - p.x, s[1] - p.z))) < .9) continue; const n = 1 + (R() * 2.6 | 0); for (let i = 0; i < n; i++) { const sd = (i ? 1 : -1) * s[3], u = i ? -.6 + (i - 1) * 1.1 : R() * .6 - .3, x = s[0] + u * Math.cos(s[2]) + sd * 1.0 * Math.sin(s[2]), z = s[1] - u * Math.sin(s[2]) + sd * 1.0 * Math.cos(s[2]); if (w.blocked(x, z, 0)) continue; const r = w.road(x, z, 40), q = new Person(g.scene, i && R() < .4 ? 'woman' : 'man'); Object.assign(q, { x, z, y: w.height(x, z), e: r?.e, s: r?.at || 0, sd: 1, dir: 1, sp: 1.2, st: i ? 'buy' : 'sell', ct: 15 + R() * 30 }); q.yaw = q.face = Math.atan2(s[0] - x, s[1] - z); if (!i) s.q = q; g.peds.push(q); } } }
   // q is a person, or a whole bus when the conductor is the one calling
-  shout(q, k, force) { const g = this.g, p = g.pos3(), d = Math.hypot(q.x - p.x, q.z - p.z); if (d > 42) return; g.audio.voice(q.x, q.z, q.kind === 'woman' ? 1.6 : .85 + (q.ph || 3) * .05, k === 'bus' || k === 'sell' ? 3 + (R() * 3 | 0) : 2); if (d < 24 && (force || R() < .8) && g.ui.bub.length < 3) g.ui.say(q, pick(SAY[k])); }
+  shout(q, k, force) { return speak(this.g, q, k, { force, bub: q.far ? 0 : 1 }); }
   // thrown off your own motorbike
   eject(c) { const g = this.g, p = g.me; g.car = null; p.pose = null; p.pw = 0; p.quat = null; p.y = c.y; p.vy = 1.5; p.fall = .02; p.kt = 1.2; p.kx = c.vx * .6; p.kz = c.vz * .6; p.v = 0; g.hp -= 12; g.sh = .7; g.audio.hitS(); g.jobs.left(c); }
   // ---------------- every frame
@@ -65,6 +50,6 @@ export class Life {
       if (this.isBus(c) && c.crew) { c.sv ??= R() * 3; if (!(c.hold > 0) && d < 130 && (c.sv -= dt) < 0) { if (c.stopAt == null) { c.sv = .3; c.stopAt = this.plan(c); c.se = c.ai.e; } else if (c.se !== c.ai.e) c.stopAt = null; else if ((c.stopAt - c.ai.s) * c.ai.dir < 2.4 && c.speed < 1.5) this.serve(c); } } }
     if ((this.vn = (this.vn || 0) - dt) < 0) { this.vn = 1.5; this.vendors(); }
     // horns: always somebody, more when the street is jammed
-    if ((this.ht -= dt) < 0) { const near = g.cars.filter(c => c !== g.car && c.driver && Math.hypot(c.x - p.x, c.z - p.z) < 95), jam = near.filter(c => c.speed < 1 && !(c.hold > 0)); this.ht = near.length ? clamp(7 / (near.length + jam.length * 2), .5, 5) * (.4 + R() * 1.4) : 3; const c = jam.length && R() < .75 ? pick(jam) : near.length && pick(near); if (c) { g.audio.horn(c.T.moto ? 5 : c.T.mass, c.x, c.z); if (c.speed < 2 && R() < .3) this.shout(c.driver, 'drive'); } }
-    if ((this.vt -= dt) < 0) { this.vt = 1.1 + R() * 2.4; const L = []; for (const q of g.peds) if (Math.hypot(q.x - p.x, q.z - p.z) < 40 && !q.down) { if (q.st === 'sell') L.push([q, 'sell'], [q, 'sell']); else if (q.st === 'sit') L.push([q, 'tea']); else if (q.st === 'wait' && q.pose === 'hail') L.push([q, 'hail'], [q, 'hail']); } for (const c of g.cars) if (c.o.open && c.driver && c.speed < 9) L.push([c, 'bus'], [c, 'bus']); else if (c.T.moto && c.driver && c.crew?.length > 1) L.push([c.driver, 'ride']); if (L.length) this.shout(...pick(L)); } }
+    if ((this.ht -= dt) < 0) { const near = g.cars.filter(c => c !== g.car && c.driver && Math.hypot(c.x - p.x, c.z - p.z) < 95), jam = near.filter(c => c.speed < 1 && !(c.hold > 0)); this.ht = near.length ? clamp(12 / (near.length + jam.length * 2), 1, 7) * (.4 + R() * 1.4) : 3; const c = jam.length && R() < .75 ? pick(jam) : near.length && pick(near); if (c) { g.audio.horn(c.T.moto ? 5 : c.T.mass, c.x, c.z); if (c.speed < 2 && R() < .3) this.shout(c.driver, 'drive'); } }
+    if ((this.vt -= dt) < 0) { this.vt = 1.1 + R() * 2.4; const L = []; for (const q of g.peds) if (Math.hypot(q.x - p.x, q.z - p.z) < 40 && !q.down) { if (q.st === 'sell') L.push([q, 'sell'], [q, 'sell']); else if (q.st === 'sit') L.push([q, 'tea']); else if (q.st === 'talk' || q.child) L.push([q, 'talk']); else if (q.st === 'wait' && q.pose === 'hail') L.push([q, 'hail'], [q, 'hail']); } for (const a of g.folk.A) if ((a.st || a.k.startsWith('kid')) && Math.abs(a.x - p.x) < 32 && Math.abs(a.z - p.z) < 32) L.push([{ x: a.x, y: a.y, z: a.z, kind: a.k, child: a.k.startsWith('kid'), ph: a.seed % 7, far: 1 }, 'talk']); for (const c of g.cars) if (c.o.open && c.driver && c.speed < 9) L.push([c, 'bus'], [c, 'bus']); else if (c.T.moto && c.driver && c.crew?.length > 1) L.push([c.driver, 'ride']); if (L.length) this.shout(...pick(L)); } }
 }
