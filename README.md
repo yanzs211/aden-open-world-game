@@ -21,7 +21,7 @@ The published game is everything in `site/` except the development pages `view.h
 
 ## Known gaps
 
-Many building heights and road surfaces are estimates. Ma'alla main street is closest to street footage; Crater, Tawahi and smaller streets are rougher, and Sheikh Othman is too empty. Most small shop signs are invented, Al Balda and Geant are only roughly placed, and the Aden Mall garden is missing. Frame rate has not been measured on a real device.
+Many building heights and road surfaces are estimates. Closest to street footage: the Sea Road, Caltex and Cairo roundabouts, Ma'alla main street, 90 Street and Al-Taweel. Tawahi and smaller streets are rougher. The Central Bank's exact building is a guess, buildings around the two roundabouts are matched by eye, and on busy streets of Mansoura, Sheikh Othman and Crater's markets some empty plots are filled with invented buildings. Adverts and most small shop signs are invented, Al Balda and Geant are only roughly placed, and the Aden Mall garden is missing. Frame rate has not been measured on a real device.
 
 ## Data and credits
 

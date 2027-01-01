@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { rng, lerp, smooth } from './util.js';
 import { LAYERS, canvas } from './textures.js';
-import { Geo } from './geo.js';
+import { Geo } from './geo.js'; import { places } from './places.js';
 const ST = [.66, .55, .43], WH = [.95, .93, .88], B = LAYERS.block;
 export function install(w) {
   const L = w.M.landmarks, S = w.scene, add = (g, far = 6000) => { const m = new THREE.Mesh(g.build(), w.city); m.castShadow = m.receiveShadow = true; S.add(m); return m; };
@@ -44,4 +44,5 @@ export function install(w) {
   { const g = new Geo(), r = rng(12), boat = (x, z, a, c) => { const y = Math.max(w.raw(x, z), 0) + .1, C = Math.cos(a), D = Math.sin(a), P = (f, u, s) => [x + C * f - D * s, y + u, z + D * f + C * s], st = [[-3.6, .75, .7], [-2, .95, .65], [1, .9, .7], [3, .5, .95], [4.3, .03, 1.35]]; for (let i = 0; i + 1 < st.length; i++) for (const s of [-1, 1]) { const [a0, w0, h0] = st[i], [a1, w1, h1] = st[i + 1]; g.quad(P(a0, 0, s * w0 * .5), P(a1, 0, s * w1 * .5), P(a1, h1, s * w1), P(a0, h0, s * w0), c); g.quad(P(a0, h0, s * w0), P(a1, h1, s * w1), P(a1, h1 + .1, s * w1 * 1.06), P(a0, h0 + .1, s * w0 * 1.06), WH); } g.quad(P(-3.6, .0, -.4), P(-3.6, 0, .4), P(-3.6, .7, .75), P(-3.6, .7, -.75), c); g.quad(P(-3.6, .25, -.7), P(3, .25, -.4), P(3, .25, .4), P(-3.6, .25, .7), [.5, .42, .32]); for (const q of [-2, 0, 1.6]) g.quad(P(q, .55, -.8), P(q + .3, .55, -.8), P(q + .3, .55, .8), P(q, .55, .8), [.55, .46, .34]); const e = P(-3.9, .5, 0); g.box(...e, .4, .7, .35, [.15, .15, .16], -a); }, cols = [[.15, .42, .62], [.86, .84, .78], [.18, .5, .42], [.7, .22, .16], [.85, .62, .18]];
     const [mx, mz] = L.mall, [sx, sz] = L.sira; for (let k = 0, n = 0; k < 900 && n < 60; k++) { const x = lerp(mx, sx, r()) + (r() - .5) * 420, z = lerp(mz, sz, r()) + (r() - .5) * 300, h = w.raw(x, z); if (h < .9 && h > -2.2 && !w.blocked(x, z, 0)) { boat(x, z, r() * 6.28, cols[r() * 5 | 0]); n++; } }
     const um = (x, z) => { const y = w.raw(x, z), c = cols[r() * 5 | 0]; g.cyl(x, y, z, .04, .04, 2.2, 5, [.8, .78, .7]); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283, q = i % 2 ? c : WH; g.quad([x + Math.cos(b) * 1.5, y + 1.95, z + Math.sin(b) * 1.5], [x + Math.cos(a) * 1.5, y + 1.95, z + Math.sin(a) * 1.5], [x, y + 2.5, z], [x, y + 2.5, z], q); } for (const s of [-.8, .8]) g.box(x + s, y, z + .3, .5, .42, .5, WH); g.box(x, y, z + .3, .7, .6, .7, [.8, .3, .2]); }; for (const [cx, cz, R, N] of [[...L.corniche, 700, 46], [...L.goldmohur, 220, 26], [...L.lovers, 200, 18]]) for (let k = 0, n = 0; k < 4000 && n < N; k++) { const x = cx + (r() - .5) * R * .6, z = cz + (r() - .5) * R * 2, h = w.raw(x, z); if (h > 1 && h < 2.3 && w.raw(x + 25, z) + w.raw(x - 25, z) + w.raw(x, z + 25) + w.raw(x, z - 25) < 6 && w.rdist(x, z) > 6 && !w.blocked(x, z, 0)) { um(x, z); n++; } } add(g); }
+  places(w, add, solid, drop, Geo);
 }
