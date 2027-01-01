@@ -24,7 +24,9 @@ export function packed(n, height, lum, strength) {
     d[i * 4] = (-dx * l * .5 + .5) * 255; d[i * 4 + 1] = (-dy * l * .5 + .5) * 255; d[i * 4 + 2] = clamp(lum[i], 0, 1) * 255; d[i * 4 + 3] = clamp(height[i], 0, 1) * 255; }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 }
-export function groundTextures() {
+// photo-scanned ground (see tools/bake_ground.py): normal + brightness in one picture, height in another
+async function scan(name) { const get = async f => { const i = new Image(); i.src = `tex/${f}.jpg`; await i.decode(); const [c, g] = canvas(i.width, i.height); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); }, [a, h] = await Promise.all([get(name), get(name + '_h')]); for (let i = 3; i < a.data.length; i += 4) a.data[i] = h.data[i - 3]; const t = new THREE.DataTexture(new Uint8Array(a.data.buffer), a.width, a.height); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
+export async function groundTextures() {
   const n = 512, A = tileNoise(n, 6, 6, 3), B = tileNoise(n, 40, 3, 9), R = tileNoise(n, 5, 6, 21, true), S = tileNoise(n, 90, 2, 5);
   const sandH = A.map((a, i) => a * .55 + B[i] * .45), sandL = A.map((a, i) => .5 + (a - .5) * .5 + (B[i] - .5) * .45);
   const r = rng(4); // pebbles
@@ -32,7 +34,8 @@ export function groundTextures() {
   const rockH = R.map((a, i) => a * .8 + A[i] * .2), rockL = R.map((a, i) => .28 + a * .42 + (S[i] - .5) * .25);
   const asH = S.map((a, i) => a * .6 + B[i] * .4), asL = S.map((a, i) => .5 + (a - .5) * .55 + (A[i] - .5) * .5);
   for (let k = 0; k < 16; k++) { let x = r() * n, y = r() * n, a = r() * 6.28; for (let s = 0; s < 160; s++) { a += (r() - .5) * .7; x += Math.cos(a); y += Math.sin(a); const q = ((y | 0) + n * 4) % n * n + ((x | 0) + n * 4) % n; asH[q] = 0; asL[q] = .12; } } // cracks
-  return { sand: packed(n, sandH, sandL, 2.6), rock: packed(n, rockH, rockL, 7), asphalt: packed(n, asH, asL, 1.3) };
+  const crack = packed(n, asH, asL, 1.3); try { const [sand, rock, asphalt] = await Promise.all(['sand', 'rock', 'asphalt'].map(scan)); return { sand, rock, asphalt, crack, grain: sand }; }
+  catch { return { sand: packed(n, sandH, sandL, 2.6), rock: packed(n, rockH, rockL, 7), asphalt: crack, crack, grain: crack }; }
 }
 
 // ---------- facades: a texture array. rgb = colour, a = glass mask; second array = normal + roughness
