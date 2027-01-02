@@ -12,7 +12,7 @@ const SPOTS = [{ en: 'Sea Road', ar: 'الخط البحري', at: [420, -2452], 
 const LS = 200, SEG = 64;                 // finest terrain leaf, segments
 const WALL = [[.93, .89, .81], [.90, .83, .70], [.86, .78, .66], [.95, .93, .89], [.84, .74, .60], [.80, .82, .82], [.92, .80, .72], [.78, .84, .86], [.88, .86, .78], [.82, .70, .56], [.96, .90, .76], [.74, .70, .64]];
 export class World {
-  constructor(scene, Q) { LITE.on = Q.low ? 1 : 0; this.scene = scene; this.Q = Q; this.U = { night: { value: 0 }, day: { value: 1 }, time: { value: 0 }, inside: { value: new THREE.Vector3() } }; this.leaf = new Map(); this.nodes = new Map(); this.chunks = new Map(); this.det = new Map(); this.signs = new Map(); this.splats = new Map(); this.jobs = []; this.solids = []; this.wsol = new Map(); }
+  constructor(scene, Q) { LITE.on = Q.low || Q.phone ? 1 : 0; this.scene = scene; this.Q = Q; this.U = { night: { value: 0 }, day: { value: 1 }, time: { value: 0 }, inside: { value: new THREE.Vector3() } }; this.leaf = new Map(); this.nodes = new Map(); this.chunks = new Map(); this.det = new Map(); this.signs = new Map(); this.splats = new Map(); this.jobs = []; this.solids = []; this.wsol = new Map(); }
   async load(step) {
     step('Reading the map of Aden', .05);
     const D = 'world/', [M, Rd, hb, bb] = await Promise.all([fetch(D + 'meta.json').then(r => r.json()), fetch(D + 'roads.json').then(r => r.json()), unpack(D + 'height.json'), unpack(D + 'buildings.json')]);
