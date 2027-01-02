@@ -27,6 +27,6 @@ export function speak(g, q, k, o = {}) {
   const L = G[k], t = g.t; if (!L) return false; if (now > t + 1) now = 0; if (!o.force && (t < now || L.every(c => last[c] > t - 7 && last[c] <= t))) return false;
   let c, n = 0; do c = L[Math.random() * L.length | 0]; while (n++ < 8 && L.length > 1 && last[c] > t - 12 && last[c] <= t);
   last[c] = t; now = t + .55; said.n++; if (said.log.push(c) > 200) said.log.shift();
-  g.audio.clip(c, q.x, q.z, { v: o.v || 1, rate: o.me || o.force === 2 ? 1 : .94 + (((q.ph || 3) * 7.3) % 1) * .12, far: o.far || 55 });
+  g.audio.clip(c, q.x, q.z, { v: (o.v || 1) * (g.shops.r && !g.shops.sees(q) ? .35 : 1), rate: o.me || o.force === 2 ? 1 : .94 + (((q.ph || 3) * 7.3) % 1) * .12, far: o.far || 55 });
   if (o.bub !== 0 && (o.force || d < 24 && g.ui.bub.length < 3)) g.ui.say(q, VO[c][ar ? 0 : 1]); return c;
 }

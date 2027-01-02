@@ -3,6 +3,8 @@ module.exports = async (g, shot) => { const n = process.env.N || 'l'; g.on('page
   await g.evaluate(() => document.querySelector('#play').click());
   await S('drive', () => { G.reset(1040, 3178); G.sky.hour = 10; G.sky.apply(true); sim(4); });
   await S('bubs', () => { const c = G.car, R = G.cam.getWorldDirection(G.cam.position.clone()); for (const [f, u, h] of [[9, 5, 2], [9, 3, 3], [14, 6, 2]]) G.ui.say({ x: c.x + R.x * f + R.z * u, y: c.y + h - 1, z: c.z + R.z * f - R.x * u }, 'Pass it, pass it!'); });
+  await S('area', () => { const q = document.querySelector('#area'); q.style.animation = 'none'; q.style.opacity = 1; const c = G.car, R = G.cam.getWorldDirection(G.cam.position.clone()); for (const u of [5, 7]) G.ui.say({ x: c.x + R.x * 9 + R.z * u, y: c.y + 1.5, z: c.z + R.z * 9 - R.x * u }, 'Khormaksar! One seat left!'); G.ui.update(.2); });
+  await g.evaluate(() => { const q = document.querySelector('#area'); q.style.animation = q.style.opacity = ''; });
   await S('gun', () => { G.key('KeyG'); sim(.5); });
   await S('foot', () => { if (G.car?.gunner || G.onGun) G.key('KeyG'); if (document.body.classList.contains('gunner')) G.key('KeyG'); sim(.5); G.use(); sim(1); });
   await S('door', () => { const p = G.me; let b; G.world.near(p.x, p.z, 60, q => { for (const d of q.doors || []) { const k = Math.hypot(d.x - p.x, d.z - p.z); if (!b || k < b[0]) b = [k, d]; } }); const d = b[1]; p.x = d.x + d.nx; p.z = d.z + d.nz; sim(.3); });

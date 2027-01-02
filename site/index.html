@@ -50,6 +50,7 @@ h1{margin:0;font-weight:800;font-size:clamp(56px,13vw,150px);line-height:.92;let
 [dir=rtl] #title{background:linear-gradient(-75deg,rgba(6,35,43,.86),rgba(6,35,43,.30) 52%,transparent 75%)}[dir=rtl] #title.solid{background:var(--ink)}[dir=rtl] h1{letter-spacing:0;line-height:1.15}[dir=rtl] #money::after{content:" ريال"}#bars,#car u{direction:ltr}#tr,#car{direction:ltr}#money,#clock,#car small{unicode-bidi:isolate}[dir=rtl] #money{direction:rtl;display:inline-block}#keys b{unicode-bidi:isolate}
 .touch .bub{max-width:210px;font-size:13px}@media(max-width:600px){.touch #obj{top:166px;max-width:88vw;width:max-content}.touch #talk{bottom:270px;width:88vw}.touch #prompt{bottom:226px;left:20px;transform:none;max-width:58vw}.touch #toast{top:220px}.touch #area{top:250px;left:20px}#area{bottom:240px}}
 @media(prefers-reduced-motion:reduce){#stars.ev .on{animation:none}}
+@media(max-height:480px){#title{padding-block:14px;gap:10px;overflow:auto}#title h1{font-size:min(13vw,22vh)}#title h1 span{font-size:.36em}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
 <div id="view"></div>

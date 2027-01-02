@@ -1,6 +1,6 @@
 // Tiny mesh builder: everything static in the city is written into one vertex format and one material.
 import * as THREE from 'three';
-import { LAYERS, PHOTO_GLSL, STOCK } from './textures.js';
+import { LAYERS, PHOTO_GLSL, STOCK } from './textures.js'; import { KINDS } from './goods.js';
 const ROCK = [];
 export const LITE = { on: 0 }; // phones: rounder things are built with fewer sides
 export class Geo {
@@ -43,7 +43,7 @@ ${PHOTO_GLSL}
 uniform sampler2DArray tC,tN;uniform sampler2D tSg;uniform float uNight,uDay;uniform vec3 uIn;varying float vL;varying vec2 vU;varying float vS;varying vec3 vW;float gM;vec4 gN;vec3 gE;float gRo;vec2 gP;vec3 gT;vec3 gGn,gDx,gDy;
 float sh(int b,int s,int l,int k){uint x=(uint(b+64)*73856093u)^(uint(s)*19349663u)^(uint(l)*83492791u)^(uint(k+1)*2654445111u);x^=x>>16;x*=73244475u;x^=x>>16;x*=73244475u;x^=x>>16;return float(x>>8)/16777216.;}
 const int ST8[8]=int[8](3,7,9,11,13,17,19,21);
-const float STK[9]=float[9](30.,31.,32.,43.,44.,45.,46.,47.,49.);float sg(int b,int s){int p=int(sh(0,s,1,5)*40.),q=ST8[int(sh(0,s,1,6)*8.)];return(float((p+(b+64)*q)%40)+.5)/40.;}
+const float STK[${KINDS}]=float[${KINDS}](30.,31.,32.,43.,44.,45.,46.,47.,49.,${Array.from({ length: KINDS - 9 }, (_, i) => `${50 + i}.`).join()});float sg(int b,int s){int p=int(sh(0,s,1,5)*40.),q=ST8[int(sh(0,s,1,6)*8.)];return(float((p+(b+64)*q)%40)+.5)/40.;}
 const int SG[40]=int[40](${STOCK.join()});
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 const vec3 SHC[8]=vec3[8](vec3(.42,.43,.42),vec3(.50,.47,.40),vec3(.14,.25,.33),vec3(.33,.35,.36),vec3(.20,.29,.24),vec3(.58,.55,.48),vec3(.30,.17,.12),vec3(.24,.33,.40));
@@ -57,7 +57,7 @@ vec3 shop(vec3 wall,vec2 dx,vec2 dy){float u2=vU.x*2.,bay=floor(u2),f=u2-bay,v=v
  vec3 V=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);vec3 N=dot(gGn,V)>0.?-gGn:gGn;float sg=sign(dFdx(vU.x)*dot(gDx,gT)+dFdy(vU.x)*dot(gDy,gT));vec3 o=vec3(f*3.3,v*3.8,0.),d=vec3(dot(V,gT)*sg,V.y,max(dot(V,-N),.02));const vec3 R=vec3(3.3,3.15,4.2);vec3 t3=vec3(((d.x>0.?R.x:0.)-o.x)/d.x,((d.y>0.?R.y:.02)-o.y)/d.y,R.z/d.z);float t=min(t3.x,min(t3.y,t3.z));vec3 p=o+d*t;float L=STK[kind];vec3 c;float lit=mix(1.,.55,p.z/R.z);
  float tc=1.25/d.z;vec3 pc=o+d*tc;if(h2>.35&&tc<t&&pc.y<.98&&pc.x>.35&&pc.x<2.3){c=mix(vec3(.30,.20,.12),vec3(.55,.56,.55),step(.6,h2))*(.5+.5*pc.y);if(pc.y>.9)c=vec3(.62);else if(h2>.6)c*=.6+.6*textureLod(tC,vec3(pc.xy*vec2(.4,.9),L),2.).rgb;lit=.95;}
  else if(t==t3.y){if(d.y>0.){float tb=step(abs(p.x-1.65),.06)*step(abs(p.z-1.8),.7);c=vec3(.50,.48,.44);gE+=vec3(1.,.98,.9)*tb*1.3;}else{vec2 q=abs(fract(p.xz/.45)-.5);c=vec3(.46,.42,.36)*(1.-.35*smoothstep(.46,.5,max(q.x,q.y)));}}
- else{vec2 q=t==t3.z?vec2(p.x/R.x,p.y/2.9):vec2(p.z/R.z*1.2+.37,p.y/2.9);if(L>46.5&&L<47.5){vec3 fw=dot(gGn,vW-cameraPosition)>0.?gGn:-gGn;if(dot(gT*sg,cross(fw,vec3(0.,1.,0.)))<0.)q.x=1.-q.x;if(t!=t3.z)q=vec2(.02,q.y);}c=textureLod(tC,vec3(q,L),clamp(log2(length(vW-cameraPosition)*.30),.6,5.)).rgb;c*=.55+.45*smoothstep(0.,.25,p.y);}
+ else{vec2 q=t==t3.z?vec2(p.x/R.x,p.y/2.9):vec2(p.z/R.z*1.2+.37,p.y/2.9);if(L>45.5){vec3 fw=dot(gGn,vW-cameraPosition)>0.?gGn:-gGn;if(dot(gT*sg,cross(fw,vec3(0.,1.,0.)))<0.)q.x=1.-q.x;if(t!=t3.z&&L<47.5&&L>46.5)q=vec2(.02,q.y);}c=textureLod(tC,vec3(q,L),clamp(log2(length(vW-cameraPosition)*.30),.6,5.)).rgb;c*=.55+.45*smoothstep(0.,.25,p.y);}
  float warm=sh(bi,sd,li,3);vec3 lamp=mix(vec3(1.,.86,.66),vec3(.90,.97,1.),step(.4,warm));gE+=c*(lamp*lit*mix(.17,.62,uNight)+vec3(.95,.93,.88)*uDay*.62*exp(-p.z*.85));gRo=.35;
  if(h2>.55&&h2<.85){vec2 w=abs(fract(vec2(f*3.,v*1.45))-.5);if(max(w.x,w.y)>.478){gE*=0.;gRo=.4;return vec3(.55,.56,.56);}gRo=.06;gE*=.85;gM=1.;} // aluminium and glass front
  return vec3(.01);}`)
