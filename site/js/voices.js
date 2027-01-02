@@ -17,7 +17,7 @@ export const VO = {
 };
 // seconds of each story line, in the order the jobs say them
 export const STORY = [11.67, 3.79, 3.77, 8.32, 3.79, 8.86, 4.13, 5.68, 4.23, 6.55, 4.03, 4.19, 4.52, 9.2, 4.1, 6.96, 2.5, 9.21, 6.46];
-const G = {}; for (const k in VO) (G[k.replace(/\d+$/, '')] ||= []).push(k); G.talk = ['tea1', 'tea2', 'chat1', 'chat2', 'chat4', 'chat5', 'greet0', 'greet1'];
+const G = {}; for (const k in VO) (G[k.replace(/\d+$/, '')] ||= []).push(k); G.row = ['tea1', 'tea2', 'drive0', 'scare0', 'scare1']; G.rowW = ['woman1']; G.talk = ['tea1', 'tea2', 'chat1', 'chat2', 'chat4', 'chat5', 'greet0', 'greet1'];
 const last = {}; let now = 0; // never the same clip twice in a row, never a babble
 export const said = { n: 0, log: [] };
 // someone at q says one of a group of lines; women and children have their own voices. Returns false when it stayed quiet.
