@@ -5,6 +5,8 @@ import { clamp, lerp, damp, dampAng, angDiff, rng } from './util.js';
 import { Geo } from './geo.js'; import { Person, MEN } from './people.js'; import { nm, ar } from './lang.js'; import { speak } from './voices.js'; import { SIGN, STOCK } from './textures.js';
 const IN = 66, TILE = 67, LAMP = 68;
 // the same integer hash the wall shader uses, so the game knows which sign hangs where
+// which of the forty boards: neighbours step through the list, so the same trade never hangs twice in a row
+export const shopSign = (bay, seed) => ((shopHash(0, seed, 1, 5) * 40 | 0) + (bay + 64) * [3, 7, 9, 11, 13, 17, 19, 21][shopHash(0, seed, 1, 6) * 8 | 0]) % 40;
 export function shopHash(bay, seed, lay, k) { let x = Math.imul(bay + 64, 73856093) ^ Math.imul(seed, 19349663) ^ Math.imul(lay, 83492791) ^ Math.imul(k + 1, 40503 * 65537 | 0); x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; return (x >>> 8) / 16777216; }
 // what is on sale: [Arabic, English, price, what it does]
 const SALE = { grocery: [['ماء بارد', 'Cold water', 200, { hp: 10, st: 1 }], ['بسكويت وشاي', 'Biscuits and tea', 500, { hp: 25 }], ['عصير مانجو', 'Mango juice', 400, { hp: 20, st: 1 }]],
@@ -36,7 +38,7 @@ export class Shops {
   loc(x, z) { const R = this.r, dx = x - R.d.x, dz = z - R.d.z; return [dx * R.rx + dz * R.rz, dx * R.ix + dz * R.iz]; }
   at(u, v, y = 0) { const R = this.r; return [R.d.x + R.rx * u + R.ix * v, R.y + y, R.d.z + R.rz * u + R.iz * v]; }
   build(R) { const g = new Geo(), { W, D } = R, d = R.d, S = STOCK[d.k], r = rng(d.b.id * 31 + d.k * 7 + (d.x * 3 | 0)), H = 3, hw = W / 2, at = (u, v, y) => this.at(u, v, y), an = Math.atan2(-R.rz, R.rx), box = (u, y, v, w, h, q, c, lay = IN) => { const a = at(u, v, y); g.box(a[0], a[1], a[2], w, h, q, c, an, lay, true); }, sol = (u, v, w, q) => R.sol.push([u - w / 2, u + w / 2, v - q / 2, v + q / 2]), wall = (a, b, y0, y1, c, lay = IN, uv) => g.quad(at(a[0], a[1], y0), at(b[0], b[1], y0), at(b[0], b[1], y1), at(a[0], a[1], y1), c, lay, uv);
-    const food = S === 3, paint = food ? [.90, .91, .88] : [[.80, .84, .78], [.86, .82, .72], [.76, .82, .86], [.88, .86, .82]][r() * 4 | 0], lo = [.42, .55, .58], rack = S < 6 ? 60 + S : 63 + S, bank = S === 7, sh = 2.45;
+    const food = S === 3, paint = food ? [.90, .91, .88] : [[.80, .84, .78], [.86, .82, .72], [.76, .82, .86], [.88, .86, .82]][r() * 4 | 0], lo = [.42, .55, .58], rack = S < 6 ? 60 + S : S === 8 ? 72 : 63 + S, bank = S === 7, sh = 2.45;
     g.quad(at(-hw, D, 0), at(hw, D, 0), at(hw, -.02, 0), at(-hw, -.02, 0), [.78, .74, .66], TILE); g.quad(at(-hw, 0, H), at(hw, 0, H), at(hw, D, H), at(-hw, D, H), [.84, .83, .80], IN);
     for (const [a, b, l] of [[[-hw, 0], [-hw, D], D], [[hw, D], [hw, 0], D], [[-hw, D], [hw, D], W]]) { wall(a, b, 0, 1.1, food ? paint : lo); wall(a, b, 1.1, H, paint); }
     const o = R.open; wall([hw, .03], [o, .03], 0, H, paint); wall([-o, .03], [-hw, .03], 0, H, paint); wall([o, .03], [-o, .03], 2.72, H, paint); for (const s of [-1, 1]) box(s * (o + .02), 0, .06, .08, 2.74, .2, [.45, .46, .47]); box(0, 2.72, .1, o * 2 + .1, .26, .34, [.40, .41, .42]); /* the rolled-up shutter */

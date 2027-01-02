@@ -25,7 +25,7 @@ export class Geo {
     const b = this.v, sl = (r0 - r1) / h; for (let i = 0; i <= seg; i++) { const a = i / seg * 6.2832, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.hypot(1, sl); this.vert(x + c * r0, y, z + s * r0, c * q, sl * q, s * q, i / seg * 4, 0, col, lay, .86); this.vert(x + dx + c * r1, y + h, z + dz + s * r1, c * q, sl * q, s * q, i / seg * 4, h / 6.4, col, lay); }
     for (let i = 0; i < seg; i++) { const a = b + i * 2; this.i.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
     if (cap) { const o = this.vert(x + dx, y + h, z + dz, 0, 1, 0, 0, 0, col, lay), e = this.v; for (let i = 0; i <= seg; i++) { const a = i / seg * 6.2832; this.vert(x + dx + Math.cos(a) * r1, y + h, z + dz + Math.sin(a) * r1, 0, 1, 0, 0, 0, col, lay); } for (let i = 0; i < seg; i++) this.i.push(o, e + i + 1, e + i); } }
-  ball(x, y, z, r, col) { this.lathe(x, y, z, [[r * .9, -r * .45], [r * .86, r * .5], [0, r]], LITE.on ? 4 : 6, col); }
+  ball(x, y, z, r, col) { this.lathe(x, y, z, [[r * .9, -r * .45], [r * .86, r * .5], [0, r]], LITE.on > 1 ? 5 : 7, col); }
   lathe(x, y, z, prof, seg, col, lay = LAYERS.plain) { // prof: [radius,height][]
     if (LITE.on && seg > 7) { seg = 7; if (prof.length > 6) prof = prof.filter((p, i) => !i || i === prof.length - 1 || i % 2); }
     for (let k = 0; k + 1 < prof.length; k++) { const [r0, h0] = prof[k], [r1, h1] = prof[k + 1], b = this.v, nq = (i) => { const p = prof[Math.max(0, i - 1)], q = prof[Math.min(prof.length - 1, i + 1)], dr = q[0] - p[0], dh = q[1] - p[1], l = Math.hypot(dr, dh) || 1; return [dh / l, -dr / l]; }, n0 = nq(k), n1 = nq(k + 1);
@@ -42,11 +42,13 @@ export function cityMaterial(tex, U, low) {
 ${PHOTO_GLSL}
 uniform sampler2DArray tC,tN;uniform sampler2D tSg;uniform float uNight,uDay;uniform vec3 uIn;varying float vL;varying vec2 vU;varying float vS;varying vec3 vW;float gM;vec4 gN;vec3 gE;float gRo;vec2 gP;vec3 gT;vec3 gGn,gDx,gDy;
 float sh(int b,int s,int l,int k){uint x=(uint(b+64)*73856093u)^(uint(s)*19349663u)^(uint(l)*83492791u)^(uint(k+1)*2654445111u);x^=x>>16;x*=73244475u;x^=x>>16;x*=73244475u;x^=x>>16;return float(x>>8)/16777216.;}
-const float STK[8]=float[8](30.,31.,32.,43.,44.,45.,46.,47.);const int SG[40]=int[40](${STOCK.join()});
+const int ST8[8]=int[8](3,7,9,11,13,17,19,21);
+const float STK[9]=float[9](30.,31.,32.,43.,44.,45.,46.,47.,49.);float sg(int b,int s){int p=int(sh(0,s,1,5)*40.),q=ST8[int(sh(0,s,1,6)*8.)];return(float((p+(b+64)*q)%40)+.5)/40.;}
+const int SG[40]=int[40](${STOCK.join()});
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 const vec3 SHC[8]=vec3[8](vec3(.42,.43,.42),vec3(.50,.47,.40),vec3(.14,.25,.33),vec3(.33,.35,.36),vec3(.20,.29,.24),vec3(.58,.55,.48),vec3(.30,.17,.12),vec3(.24,.33,.40));
 // a shop front: painted board, pillars, and either a rolled-down shutter or a real room behind the opening
-vec3 shop(vec3 wall,vec2 dx,vec2 dy){float u2=vU.x*2.,bay=floor(u2),f=u2-bay,v=vU.y;int bi=int(bay+.25),sd=int(vS*255.+.5),li=int(vL+.5);float h=sh(bi,sd,li,0),h2=sh(bi,sd,li,1),h3=sh(bi,sd,li,2);int kind=SG[int(h*40.)];gRo=.9;
+vec3 shop(vec3 wall,vec2 dx,vec2 dy){float u2=vU.x*2.,bay=floor(u2),f=u2-bay,v=vU.y;int bi=int(bay+.25),sd=int(vS*255.+.5),li=int(vL+.5);float h=sg(bi,sd),h2=sh(bi,sd,li,1),h3=sh(bi,sd,li,2);int kind=SG[int(h*40.)];gRo=.9;
  if(v>.735&&v<.965&&f>.02&&f<.98){vec3 fw=dot(gGn,vW-cameraPosition)>0.?gGn:-gGn;float su=sign(dFdx(vU.x)*dot(gDx,gT)+dFdy(vU.x)*dot(gDy,gT));float ff=dot(gT*su,cross(fw,vec3(0.,1.,0.)))>0.?f:1.-f;vec2 c=vec2((ff-.02)/.96,(v-.735)/.23);float k=floor(h*40.);vec2 cell=vec2(mod(k,4.),floor(k/4.));vec2 q=vec2((cell.x+.01+c.x*.98)*.25,1.-(cell.y+1.-(.02+c.y*.96))*.1);gRo=.55;vec3 b=textureGrad(tSg,q,dx*vec2(.52,0.)+dx.yy*vec2(0.,.42),dy*vec2(.52,0.)+dy.yy*vec2(0.,.42)).rgb;gE=b*uNight*step(.35,h2)*.9;return b*(.86+.14*smoothstep(0.,.08,c.y));}
  if(v>=.72||f<.045||f>.955){float e=smoothstep(.0,.03,abs(v-.727));return wall*mix(.55,1.,e);}
  float low=h3<.30?0.:h3<.44?.46:.68; // closed, half down, open
@@ -55,7 +57,7 @@ vec3 shop(vec3 wall,vec2 dx,vec2 dy){float u2=vU.x*2.,bay=floor(u2),f=u2-bay,v=v
  vec3 V=normalize((vec4(-vViewPosition,0.)*viewMatrix).xyz);vec3 N=dot(gGn,V)>0.?-gGn:gGn;float sg=sign(dFdx(vU.x)*dot(gDx,gT)+dFdy(vU.x)*dot(gDy,gT));vec3 o=vec3(f*3.3,v*3.8,0.),d=vec3(dot(V,gT)*sg,V.y,max(dot(V,-N),.02));const vec3 R=vec3(3.3,3.15,4.2);vec3 t3=vec3(((d.x>0.?R.x:0.)-o.x)/d.x,((d.y>0.?R.y:.02)-o.y)/d.y,R.z/d.z);float t=min(t3.x,min(t3.y,t3.z));vec3 p=o+d*t;float L=STK[kind];vec3 c;float lit=mix(1.,.55,p.z/R.z);
  float tc=1.25/d.z;vec3 pc=o+d*tc;if(h2>.35&&tc<t&&pc.y<.98&&pc.x>.35&&pc.x<2.3){c=mix(vec3(.30,.20,.12),vec3(.55,.56,.55),step(.6,h2))*(.5+.5*pc.y);if(pc.y>.9)c=vec3(.62);else if(h2>.6)c*=.6+.6*textureLod(tC,vec3(pc.xy*vec2(.4,.9),L),2.).rgb;lit=.95;}
  else if(t==t3.y){if(d.y>0.){float tb=step(abs(p.x-1.65),.06)*step(abs(p.z-1.8),.7);c=vec3(.50,.48,.44);gE+=vec3(1.,.98,.9)*tb*1.3;}else{vec2 q=abs(fract(p.xz/.45)-.5);c=vec3(.46,.42,.36)*(1.-.35*smoothstep(.46,.5,max(q.x,q.y)));}}
- else{vec2 q=t==t3.z?vec2(p.x/R.x,p.y/2.9):vec2(p.z/R.z*1.2+.37,p.y/2.9);if(L>46.5){vec3 fw=dot(gGn,vW-cameraPosition)>0.?gGn:-gGn;if(dot(gT*sg,cross(fw,vec3(0.,1.,0.)))<0.)q.x=1.-q.x;if(t!=t3.z)q=vec2(.02,q.y);}c=textureLod(tC,vec3(q,L),clamp(log2(length(vW-cameraPosition)*.30),.6,5.)).rgb;c*=.55+.45*smoothstep(0.,.25,p.y);}
+ else{vec2 q=t==t3.z?vec2(p.x/R.x,p.y/2.9):vec2(p.z/R.z*1.2+.37,p.y/2.9);if(L>46.5&&L<47.5){vec3 fw=dot(gGn,vW-cameraPosition)>0.?gGn:-gGn;if(dot(gT*sg,cross(fw,vec3(0.,1.,0.)))<0.)q.x=1.-q.x;if(t!=t3.z)q=vec2(.02,q.y);}c=textureLod(tC,vec3(q,L),clamp(log2(length(vW-cameraPosition)*.30),.6,5.)).rgb;c*=.55+.45*smoothstep(0.,.25,p.y);}
  float warm=sh(bi,sd,li,3);vec3 lamp=mix(vec3(1.,.86,.66),vec3(.90,.97,1.),step(.4,warm));gE+=c*(lamp*lit*mix(.17,.62,uNight)+vec3(.95,.93,.88)*uDay*.62*exp(-p.z*.85));gRo=.35;
  if(h2>.55&&h2<.85){vec2 w=abs(fract(vec2(f*3.,v*1.45))-.5);if(max(w.x,w.y)>.478){gE*=0.;gRo=.4;return vec3(.55,.56,.56);}gRo=.06;gE*=.85;gM=1.;} // aluminium and glass front
  return vec3(.01);}`)
